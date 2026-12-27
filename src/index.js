@@ -1,4 +1,4 @@
-export { ElectrumClient } from './electrum-client.js'
+export { ElectrumClient as default, ElectrumClient } from './electrum-client.js'
 export {
   ElectrumError,
   ElectrumTransportError,

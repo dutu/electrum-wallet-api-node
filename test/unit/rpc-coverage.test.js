@@ -4,23 +4,25 @@ import test from 'node:test'
 import { ElectrumClient } from 'electrum-wallet-api-node'
 
 // Names, signatures and requirement flags extracted from the pinned official Python source.
-const snapshot = JSON.parse(await readFile(new URL('./fixtures/electrum-rpc.json', import.meta.url), 'utf8'))
+const snapshot = JSON.parse(await readFile(new URL('../fixtures/electrum-rpc.json', import.meta.url), 'utf8'))
+const commands = [...snapshot.commands, ...snapshot.legacy]
 const compoundAliases = {
   feerate: 'feeRate', addtransaction: 'addTransaction', iknowwhatimdoing: 'iKnowWhatImDoing', jsontx: 'jsonTx', URL: 'url'
 }
 const jsName = (rpcName) => compoundAliases[rpcName] ?? rpcName.replace(/_([a-z])/gu, (_, letter) => letter.toUpperCase())
 const credentials = { url: 'http://127.0.0.1:7777', username: 'rpc-user', password: 'rpc-password' }
 
-test('the named method inventory covers all 122 registered core endpoints plus legacy history', () => {
-  assert.equal(snapshot.commands.length, 122)
-  assert.equal(new Set(snapshot.commands.map(({ rpc }) => rpc)).size, 122)
-  assert.equal(new Set(snapshot.commands.map(({ js }) => js)).size, 122)
+test('the method inventory covers the pinned core RPCs and both legacy wrappers', () => {
+  assert.equal(snapshot.commands.length, 121)
+  assert.deepEqual(snapshot.legacy.map(({ rpc }) => rpc), ['get_watchtower_ctn'])
+  assert.equal(new Set(commands.map(({ rpc }) => rpc)).size, commands.length)
+  assert.equal(new Set(commands.map(({ js }) => js)).size, commands.length)
   const methods = Object.getOwnPropertyNames(ElectrumClient.prototype)
     .filter((name) => !['constructor', 'request'].includes(name)).sort()
-  assert.deepEqual(methods, [...snapshot.commands.map(({ js }) => js), 'history'].sort())
+  assert.deepEqual(methods, [...commands.map(({ js }) => js), 'history'].sort())
 })
 
-for (const command of snapshot.commands) {
+for (const command of commands) {
   test(`${command.js} covers upstream ${command.rpc} with every parameter and no injected defaults`, async (context) => {
     const client = new ElectrumClient(credentials)
     const calls = []

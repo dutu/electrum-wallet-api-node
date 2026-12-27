@@ -1,7 +1,7 @@
 import { JsonRpcTransport } from './transport.js'
 import { mapParameters } from './options.js'
 
-/** A thin Electrum wallet daemon client. Connection settings are immutable. */
+/** A thin Electrum wallet daemon client using native fetch. Connection settings are immutable. */
 export class ElectrumClient {
   #transport
 
@@ -17,8 +17,13 @@ export class ElectrumClient {
   }
 
   /**
-   * Call an arbitrary RPC method without mapping its parameter names; return its result.
-   * options.timeout and options.signal configure only this request and are never sent to Electrum.
+   * Call any Electrum RPC and return its result.
+   * @param {string} method Exact Electrum RPC method name
+   * @param {object|unknown[]} [params] Named arguments using Electrum's names, or a positional array
+   * @param {object} [options] Local request options
+   * @param {number} [options.timeout] Timeout in milliseconds for this request
+   * @param {AbortSignal} [options.signal] Signal for stopping the client's wait for the response
+   * @returns {Promise<unknown>} Electrum's JSON-RPC result
    */
   request(method, params = {}, options = {}) {
     return this.#transport.request(method, params, options)
@@ -470,6 +475,7 @@ export class ElectrumClient {
     return this.request('list_channel_htlcs', mapParameters(params, { channelPoint: 'channel_point', walletPath: 'wallet_path' }), options)
   }
 
+  /** Legacy RPC available in Electrum 4.8.2 and older versions that register it. */
   getWatchtowerCtn(params = {}, options = {}) {
     return this.request('get_watchtower_ctn', mapParameters(params, { channelPoint: 'channel_point', walletPath: 'wallet_path' }), options)
   }

@@ -1,13 +1,14 @@
-import {
+import ElectrumDefault, {
   ElectrumClient, ElectrumError, ElectrumTransportError, ElectrumTimeoutError,
   ElectrumHttpError, ElectrumResponseError, ElectrumRpcError,
-  type ElectrumClientOptions, type ElectrumRequestOptions, type ElectrumNamedParams, type ElectrumRpcParams
+  type ElectrumClientOptions, type ElectrumRequestOptions, type ElectrumNamedParams, type ElectrumRpcParams,
+  type ElectrumRpcErrorDetails, type ElectrumRpcErrorResponse
 } from 'electrum-wallet-api-node'
 
 const options: ElectrumClientOptions = {
   url: 'http://127.0.0.1:7777', username: 'user', password: 'password', timeout: undefined
 }
-const client = new ElectrumClient(options)
+const client: ElectrumClient = new ElectrumDefault(options)
 const balance: { confirmed: string } = await client.getBalance<{ confirmed: string }>({ walletPath: '/wallet' })
 const raw: unknown = await client.request('getinfo', {})
 const positional: ElectrumRpcParams = ['fee_policy']
@@ -31,6 +32,7 @@ const controlledRaw: boolean = await client.request<boolean>('ping', undefined, 
 await client.request('getconfig', positional, requestOptions)
 await client.waitForSync(undefined, { timeout: undefined, signal: undefined })
 await client.history({}, requestOptions)
+await client.getWatchtowerCtn({ channelPoint: 'txid:0', walletPath: '/wallet' }, requestOptions)
 
 type Assert<Condition extends true> = Condition
 type SameType<A, B> =
@@ -73,7 +75,9 @@ if (error instanceof ElectrumRpcError) {
   const data: unknown = error.data
   const message: string = error.rpcError.message
   const id: string = error.response.id
-  void [code, data, message, id]
+  const details: ElectrumRpcErrorDetails = error.rpcError
+  const response: ElectrumRpcErrorResponse = error.response
+  void [code, data, message, id, details, response]
 }
 if (error instanceof ElectrumHttpError) {
   const status: number = error.status

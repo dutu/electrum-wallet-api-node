@@ -74,8 +74,8 @@ export class JsonRpcTransport {
 
     try {
       // JSON.stringify omits undefined object properties. Positional holes cannot be omitted safely.
-      body = JSON.stringify({ jsonrpc: '2.0', id, method, params }, (key, value) => {
-        if (Array.isArray(value) && Array.from(value).some((item) => item === undefined)) {
+      body = JSON.stringify({ jsonrpc: '2.0', id, method, params }, (_, value) => {
+        if (Array.isArray(value) && Array.from(value).includes(undefined)) {
           throw new TypeError('Positional arrays cannot contain undefined values or holes; use named params')
         }
         return value

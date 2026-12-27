@@ -152,6 +152,7 @@ export class ElectrumClient {
   importChannelBackup<Result = unknown>(params?: ElectrumNamedParams & { encrypted?: unknown; walletPath?: unknown }, options?: ElectrumRequestOptions): Promise<Result>
   getChannelCtx<Result = unknown>(params?: ElectrumNamedParams & { channelPoint?: unknown; password?: unknown; iKnowWhatImDoing?: unknown; walletPath?: unknown }, options?: ElectrumRequestOptions): Promise<Result>
   listChannelHtlcs<Result = unknown>(params?: ElectrumNamedParams & { channelPoint?: unknown; password?: unknown; walletPath?: unknown }, options?: ElectrumRequestOptions): Promise<Result>
+  /** Legacy RPC available in Electrum 4.8.2 and older versions that register it. */
   getWatchtowerCtn<Result = unknown>(params?: ElectrumNamedParams & { channelPoint?: unknown; walletPath?: unknown }, options?: ElectrumRequestOptions): Promise<Result>
   rebalanceChannels<Result = unknown>(params?: ElectrumNamedParams & { fromScid?: unknown; destScid?: unknown; amount?: unknown; password?: unknown; walletPath?: unknown }, options?: ElectrumRequestOptions): Promise<Result>
   getSubmarineSwapProviders<Result = unknown>(params?: ElectrumNamedParams & { queryTime?: unknown; walletPath?: unknown }, options?: ElectrumRequestOptions): Promise<Result>
@@ -163,8 +164,11 @@ export class ElectrumClient {
   ping<Result = unknown>(params?: ElectrumNamedParams, options?: ElectrumRequestOptions): Promise<Result>
   gui<Result = unknown>(params?: ElectrumNamedParams & { configOptions?: unknown }, options?: ElectrumRequestOptions): Promise<Result>
   runCmdline<Result = unknown>(params?: ElectrumNamedParams & { configOptions?: unknown }, options?: ElectrumRequestOptions): Promise<Result>
+  /** Legacy wallet history RPC. Recent Electrum versions expose on-chain and Lightning history separately. */
   history<Result = unknown>(params?: ElectrumNamedParams & { year?: unknown; showAddresses?: unknown; showFiat?: unknown; walletPath?: unknown }, options?: ElectrumRequestOptions): Promise<Result>
 }
+
+export default ElectrumClient
 
 export class ElectrumError extends Error {
   constructor(message?: string, options?: ErrorOptions)

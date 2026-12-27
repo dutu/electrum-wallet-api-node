@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { Buffer } from 'node:buffer'
 import { inspect } from 'node:util'
 import test from 'node:test'
-import {
+import ElectrumDefault, {
   ElectrumClient,
   ElectrumError,
   ElectrumTransportError,
@@ -33,9 +33,10 @@ test('construction makes no request and exports only the client and errors', asy
   assert.equal(client.transport, undefined)
   assert.equal(client.authorization, undefined)
   const exports = await import('electrum-wallet-api-node')
+  assert.equal(ElectrumDefault, ElectrumClient)
   assert.deepEqual(Object.keys(exports).sort(), [
     'ElectrumClient', 'ElectrumError', 'ElectrumHttpError', 'ElectrumResponseError',
-    'ElectrumRpcError', 'ElectrumTimeoutError', 'ElectrumTransportError'
+    'ElectrumRpcError', 'ElectrumTimeoutError', 'ElectrumTransportError', 'default'
   ])
 })
 
