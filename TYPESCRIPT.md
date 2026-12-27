@@ -66,8 +66,10 @@ Use `instanceof` with `ElectrumError`, `ElectrumTransportError`,
 `ElectrumTimeoutError`, `ElectrumHttpError`, `ElectrumResponseError`, or
 `ElectrumRpcError` to narrow exceptions. `ElectrumRpcErrorDetails` describes
 the daemon error object, and `ElectrumRpcErrorResponse` describes the associated
-response envelope. The error's `data` is `unknown`. Error diagnostics may be
-redacted; do not assume they contain an exact copy of the server response.
+response envelope. The error's `data` is `unknown`. Redaction preserves the JSON-RPC error
+structure, numeric error code and response ID. Diagnostic content, including
+messages and data, may be redacted and is not necessarily an exact copy of the
+server response.
 
 ```ts
 import { ElectrumHttpError, ElectrumRpcError } from 'electrum-wallet-api-node'
