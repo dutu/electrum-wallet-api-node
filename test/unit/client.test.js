@@ -233,6 +233,42 @@ test('JSON-RPC errors preserve original code, message, data and extra fields', a
   })
 })
 
+for (const reservedName of ['jsonrpc', 'id', 'error', 'code', 'message', 'data']) {
+  test(`RPC error redaction preserves the ${reservedName} field when it matches a credential`, async (context) => {
+    const settings = { ...credentials, username: reservedName }
+    const calls = mockRpc(context, () => ({
+      error: {
+        code: -32603,
+        message: `echo ${reservedName}`,
+        data: { [reservedName]: `echo ${reservedName}` },
+        detail: `echo ${reservedName}`
+      },
+      serverExtra: `echo ${reservedName}`
+    }))
+
+    await assert.rejects(new ElectrumClient(settings).getInfo(), (error) => {
+      assert.ok(error instanceof ElectrumRpcError)
+      assert.equal(error.code, -32603)
+      assert.equal(error.message, 'echo [redacted]')
+      assert.deepEqual(error.data, { '[redacted]': 'echo [redacted]' })
+      assert.equal(error.rpcError.detail, 'echo [redacted]')
+      assert.deepEqual(error.rpcError, {
+        code: -32603,
+        message: 'echo [redacted]',
+        data: { '[redacted]': 'echo [redacted]' },
+        detail: 'echo [redacted]'
+      })
+      assert.deepEqual(error.response, {
+        jsonrpc: '2.0',
+        id: calls[0].request.id,
+        error: error.rpcError,
+        serverExtra: 'echo [redacted]'
+      })
+      return true
+    })
+  })
+}
+
 for (const status of [301, 401, 403, 404, 500, 503]) {
   test(`HTTP ${status} takes precedence over JSON parsing`, async (context) => {
     mockRpc(context, () => new Response('HTTP failure', { status, statusText: 'Failure' }))

@@ -1,10 +1,8 @@
 # RPC methods
 
-The inventory is pinned to [Electrum master revision `22074e98697dcbfd0503d066fbcb1c6c989bc461`](https://github.com/spesmilo/electrum/commit/22074e98697dcbfd0503d066fbcb1c6c989bc461), inspected on 2026-12-27.
-Its [version file](https://github.com/spesmilo/electrum/blob/22074e98697dcbfd0503d066fbcb1c6c989bc461/electrum/version.py)
-identifies it as 4.9.0. The links and line numbers below refer to that source
-revision. The [4.9.0 release tag](https://github.com/spesmilo/electrum/tree/4.9.0)
-points to a separate commit with identical `commands.py` and `daemon.py` contents.
+The inventory is based on [Electrum 4.9.0](https://github.com/spesmilo/electrum/tree/4.9.0).
+Source links use the pinned [master revision `22074e98697dcbfd0503d066fbcb1c6c989bc461`](https://github.com/spesmilo/electrum/commit/22074e98697dcbfd0503d066fbcb1c6c989bc461), inspected on 2026-12-27. Its `commands.py` and `daemon.py` are identical to the release tag.
+Available commands, parameters and results can vary with the daemon version and configuration.
 
 The package covers all **121 core RPC methods** registered in full mode. The
 [`commands.py`](https://github.com/spesmilo/electrum/blob/22074e98697dcbfd0503d066fbcb1c6c989bc461/electrum/commands.py)
@@ -230,7 +228,13 @@ and uses Electrum's original parameter names. See [advanced usage](./ADVANCED_US
 for examples and request controls.
 
 The table lists JavaScript parameter names in upstream signature order. A `*`
-marks an upstream required parameter. All unmarked parameters are optional.
+marks an upstream required parameter. Unmarked parameters have upstream defaults.
+
+Requirements are derived from Electrum's registration flags and daemon methods.
+They describe prerequisites, not every possible daemon-side restriction. "Network"
+indicates a command requiring the daemon/network context, not necessarily an active
+server connection. A wallet password may be supplied explicitly or obtained from
+an already unlocked wallet, where supported.
 
 | JavaScript method | Electrum RPC | Named parameters | Requirements |
 | --- | --- | --- | --- |
@@ -357,14 +361,15 @@ marks an upstream required parameter. All unmarked parameters are optional.
 | `runCmdline()` | [`run_cmdline`](https://github.com/spesmilo/electrum/blob/22074e98697dcbfd0503d066fbcb1c6c989bc461/electrum/daemon.py#L368) | `configOptions*` | None |
 
 Original RPC parameter names are also accepted by the named methods. Unknown keys
-are forwarded unchanged. Do not provide both spellings of the same parameter.
+are forwarded unchanged. Provide only one spelling per parameter; duplicate defined values are rejected.
 Only top-level parameter names are mapped: nested JSON values keep their keys.
 Required arguments, values, defaults and version-specific behavior are validated
 by Electrum. The client never injects command defaults.
 
 `walletPath` maps to `wallet_path`. For wallet commands, the Python decorator
-resolves this path to the loaded wallet. Paths refer to the daemon's filesystem. If omitted, Electrum chooses
-its configured default path and may report that the wallet is not loaded.
+resolves this path to the loaded wallet. Paths refer to the daemon's filesystem.
+If omitted, Electrum chooses its configured default path and may report that the
+wallet is not loaded.
 
 ## Parameter aliases
 
@@ -437,10 +442,11 @@ The pinned master revision and the 4.9.0 tag omit it.
 `onchainHistory()` and `lightningHistory()`. The client forwards whichever
 method you call. The pinned daemon reports unregistered methods as HTTP 500.
 
-## Changes since the previous snapshot
+## Differences between the inspected 4.8.2 and 4.9.0 revisions
 
-The remaining core registrations, parameter signatures, and requirement
-flags are unchanged. Some daemon-side behavior differs:
+Apart from the removed watchtower method, the core registrations, parameter
+signatures and requirement flags are unchanged between the inspected revisions.
+Some daemon-side behavior differs:
 
 - `listChannels()` now includes `capacity` in each entry, and `active: true`
   excludes redeemed channels. The previous snapshot applied the opposite filter.

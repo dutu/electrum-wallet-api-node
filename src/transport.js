@@ -1,7 +1,7 @@
 import { Buffer } from 'node:buffer'
 import { randomUUID } from 'node:crypto'
 import { requireOptions, requireString, requireTimeout, requireRequestOptions } from './options.js'
-import { createRedactor, redactCause } from './redact.js'
+import { createRedactor, redactCause, redactRpcErrorResponse } from './redact.js'
 import {
   ElectrumTransportError,
   ElectrumTimeoutError,
@@ -166,7 +166,7 @@ export class JsonRpcTransport {
         throw new ElectrumResponseError(`Electrum ${safeMethod} returned an invalid JSON-RPC error`)
       }
 
-      throw new ElectrumRpcError(safeMethod, redact(payload))
+      throw new ElectrumRpcError(safeMethod, redactRpcErrorResponse(payload, redact))
     }
 
     if (!hasResult) {

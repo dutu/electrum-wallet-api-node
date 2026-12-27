@@ -17,6 +17,23 @@ export const createRedactor = function createRedactor(secrets) {
   return redact
 }
 
+const redactRpcErrorDetails = function redactRpcErrorDetails(details, redact) {
+  return Object.fromEntries(Object.entries(details).map(([key, value]) => {
+    if (key === 'code') return [key, value]
+    if (key === 'message' || key === 'data') return [key, redact(value)]
+    return [redact(key), redact(value)]
+  }))
+}
+
+/** Redact an RPC error response without changing its JSON-RPC fields. */
+export const redactRpcErrorResponse = function redactRpcErrorResponse(response, redact) {
+  return Object.fromEntries(Object.entries(response).map(([key, value]) => {
+    if (key === 'jsonrpc' || key === 'id') return [key, value]
+    if (key === 'error') return [key, redactRpcErrorDetails(value, redact)]
+    return [redact(key), redact(value)]
+  }))
+}
+
 /** Keep standard cause information without retaining an unredacted error or stack. */
 export const redactCause = function redactCause(cause, redact, seen = new Set()) {
   if (!(cause instanceof Error)) return redact(String(cause))

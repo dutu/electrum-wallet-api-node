@@ -1,7 +1,7 @@
 # TypeScript
 
-The package includes declarations for native ES modules. Both imports refer to
-the same class.
+The package includes TypeScript declarations; no separate `@types` package
+is needed. The default and named imports refer to the same class.
 
 ```ts
 import ElectrumDefault, { ElectrumClient } from 'electrum-wallet-api-node'
@@ -27,7 +27,8 @@ abort signal for an individual call.
 
 Results default to `unknown`. Narrow the result or pass a type appropriate for
 your daemon version. A caller-supplied type describes the expected result without
-validating it at runtime.
+validating it at runtime. The client does not convert values such as BTC amounts
+returned as strings into numbers.
 
 ```ts
 interface Balance {
@@ -65,7 +66,8 @@ Use `instanceof` with `ElectrumError`, `ElectrumTransportError`,
 `ElectrumTimeoutError`, `ElectrumHttpError`, `ElectrumResponseError`, or
 `ElectrumRpcError` to narrow exceptions. `ElectrumRpcErrorDetails` describes
 the daemon error object, and `ElectrumRpcErrorResponse` describes the associated
-response envelope. The error's `data` is `unknown`.
+response envelope. The error's `data` is `unknown`. Error diagnostics may be
+redacted; do not assume they contain an exact copy of the server response.
 
 ```ts
 import { ElectrumHttpError, ElectrumRpcError } from 'electrum-wallet-api-node'

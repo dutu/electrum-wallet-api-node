@@ -16,7 +16,8 @@ electrum daemon -d --rpcsock tcp --rpchost 127.0.0.1 --rpcport 7777
 
 Check `electrum daemon --help` for the flags supported by your installed version.
 Use the `rpcuser` and `rpcpassword` from the daemon's configuration as the client's
-`username` and `password`. Electrum can generate these credentials when they are
+`username` and `password`. The port in the client URL must match the daemon's RPC
+port (7777 in this example). Electrum can generate these credentials when they are
 unset. Configure them while the daemon is stopped. Electrum's offline
 `electrum -o setconfig` command can update settings. Protect the configuration file
 and avoid exposing a password through shell history or command-line arguments.
@@ -24,8 +25,8 @@ and avoid exposing a password through shell history or command-line arguments.
 ## Wallet selection, loading, and synchronization
 
 `walletPath` refers to a file on the daemon's filesystem. Electrum selects its
-configured default path when you omit it. To use a wallet that is absent from
-`listWallets()`, load it explicitly.
+configured default path when you omit it. Use `listWallets()` to find loaded
+wallets and their paths. Load a wallet explicitly if it is not already loaded.
 
 ```js
 const walletPath = '/path/on/daemon/host/to/wallet'
@@ -71,10 +72,11 @@ For multiple recipients, pass `outputs: [[firstAddress, '0.01000001'],
 adds the created transaction to wallet history. Broadcasting is a separate RPC.
 
 Use decimal strings for BTC amounts and fee rates to avoid JavaScript rounding.
-These transaction commands use BTC for the absolute `fee` and sat/vbyte for
-`feeRate`. Electrum accepts its maximum-spend syntax, such as `amount: '!'`.
-Other RPCs can use different units, such as `getFeeRate()` returning a field in
-sat/kvB. Preserve string-valued results where precision matters.
+The `amount` and absolute `fee` are in BTC; `feeRate` is in sat/vB
+(satoshis per virtual byte). Electrum accepts its maximum-spend syntax, such as `amount: '!'`.
+Other RPCs can use different units, such as `getFeeRate()` returning a `sat/kvB`
+field (satoshis per kilovirtualbyte). Preserve string-valued results where
+precision matters.
 
 ### UTXO selection and change addresses
 
@@ -113,13 +115,12 @@ const synced = await pending
 ```
 
 An already aborted signal prevents the request from being sent. The first event
-wins when timeout and cancellation race. Local timeouts throw
-`ElectrumTimeoutError`. Caller cancellation throws `ElectrumTransportError`
-with a sanitized cause from the abort reason.
+wins when timeout and cancellation race. Local timeouts reject with `ElectrumTimeoutError`. Caller cancellation rejects
+with `ElectrumTransportError` and a sanitized cause from the abort reason.
 
 Electrum can continue executing after the client disconnects. Check daemon state
 before repeating operations such as transaction broadcasts, payments, and wallet
-changes. The client sends each call once.
+changes. The client does not automatically retry RPC calls.
 
 ## Parameter aliases and generic RPC calls
 
@@ -135,13 +136,19 @@ const version = await client.request('version')
 ```
 
 Generic calls use exact RPC names and accept named objects or positional arrays.
-Use named `wallet_path` for wallet selection. Omitted params become `{}`. Standard
-JSON serialization omits object properties with `undefined` values and preserves
-`null`, `false`, zero, and empty strings. Arrays containing `undefined` or holes are
-rejected. Use named parameters when you need to omit an optional argument.
+For wallet selection and wallet passwords, prefer named parameters using
+Electrum's original names (for example, `wallet_path` and `password`). The daemon's
+command decorator handles these as keyword arguments, and passwords supplied in
+positional arrays are not covered by the client's named-password redaction.
 
-Use `version()` and `help()` to inspect the running daemon. The pinned Electrum
-source responds to an unregistered method with HTTP 500.
+Omitted params become `{}`. JSON serialization omits object properties with
+`undefined` values and preserves `null`, `false`, zero and empty strings. Arrays
+containing `undefined` or holes are rejected, including nested arrays. Use named
+parameters when you need to omit an optional argument.
+
+Use `version()` to check the running daemon's version and `help()` to discover
+registered commands. Electrum 4.9.0 reports an unregistered RPC method as HTTP 500,
+which the client reports as `ElectrumHttpError` rather than `ElectrumRpcError`.
 
 ## HTTPS reverse proxies
 
@@ -153,6 +160,7 @@ private CA, configure Node with `NODE_EXTRA_CA_CERTS` at process startup.
 
 Limit RPC access to trusted callers. Daemon RPC credentials can grant access to
 spend funds, read secrets, modify wallets, and stop the process. Protect requests,
-successful responses, and server logs. Error redaction covers known HTTP
-credentials and top-level wallet passwords. Diagnostics may still contain other
-sensitive wallet data.
+successful responses, and server logs. Error redaction covers known HTTP credentials and top-level named
+wallet passwords (`password` and `new_password`, including the `newPassword` alias).
+It is not a general-purpose secret filter: positional passwords, nested values,
+seeds, private keys and other sensitive wallet data may still appear in diagnostics.

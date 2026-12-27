@@ -1,12 +1,14 @@
 # Development
 
-Use Node.js 22.13.0 or later and npm. Install the locked development dependencies
-and run the offline suite.
+Use Node.js 22.13.0 or later and npm. The package uses native ES modules, has
+no build step and has no runtime dependencies. Install the locked development
+dependencies and run the offline checks.
 
 ```sh
 npm ci
 npm test
 npm run test:types
+npm run test:package
 ```
 
 ## Project structure
@@ -31,9 +33,10 @@ credentials when the URL is set.
 npm run test:integration
 ```
 
-The suite calls only `ping`, `getinfo`, `version`, and `list_wallets`. It also
-checks rejection of an invalid Basic Auth password and a malformed read-only
-RPC call. No wallet needs to be loaded.
+The suite calls only `ping`, `getinfo`, `version` and `list_wallets`. It also
+checks rejection of an invalid Basic Auth password and a read-only call with an
+unexpected parameter. No wallet needs to be loaded; no wallet state changes are
+performed. Keep RPC credentials out of version control.
 
 ## Updating RPC coverage
 
@@ -64,7 +67,8 @@ npm run test:package
 The packed installation test creates a tarball, verifies the publication
 allowlist, and installs it into a temporary consumer with offline npm.
 It checks both ESM imports and the installed runtime dependency tree. The
-tarball includes the runtime source, declarations, license, and documentation.
+tarball includes the runtime source, declarations, license and all five Markdown
+documentation files; tests and fixtures are excluded.
 
 ## Continuous integration
 
